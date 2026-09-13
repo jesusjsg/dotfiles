@@ -1,3 +1,6 @@
+# ssh agent
+eval "$(keychain --eval --quiet id_ed25519)"
+
 USER=$(whoami)
 
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
@@ -11,9 +14,6 @@ export ZSH="$HOME/.oh-my-zsh"
 
 ZSH_THEME="powerlevel10k/powerlevel10k"
 
-
-export HYPRSHOT_DIR="/home/pictures/ss"
-
 plugins=(
     aliases
     git
@@ -24,7 +24,6 @@ plugins=(
     python
     docker
     docker-compose
-    command-not-found
     tmux
 )
 
@@ -59,6 +58,7 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 # uv
 eval "$(uv generate-shell-completion zsh)"
 eval "$(uvx --generate-shell-completion zsh)"
+
 
 # lazy
 alias lzd="lazydocker"
