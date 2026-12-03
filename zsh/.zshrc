@@ -1,6 +1,3 @@
-# ssh agent
-eval "$(keychain --eval --quiet id_ed25519)"
-
 USER=$(whoami)
 
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
@@ -108,3 +105,4 @@ export SUDO_EDITOR=nvim
 export PATH=/home/$USER/.local/bin:$PATH
 
 export PATH=$PATH:$(go env GOPATH)/bin
+export PATH="$HOME/.config/composer/vendor/bin:$PATH"
