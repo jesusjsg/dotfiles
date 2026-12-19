@@ -26,7 +26,7 @@ plugins=(
 
 source $ZSH/oh-my-zsh.sh
 
-[[ -s /home/sortbito/.autojump/etc/profile.d/autojump.sh ]] && source /home/sortbito/.autojump/etc/profile.d/autojump.sh
+[[ -s "$HOME/.autojump/etc/profile.d/autojump.sh" ]] && source "$HOME/.autojump/etc/profile.d/autojump.sh"
 autoload -U compinit && compinit -u
 
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
@@ -51,8 +51,10 @@ export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
 # uv
-eval "$(uv generate-shell-completion zsh)"
-eval "$(uvx --generate-shell-completion zsh)"
+if command -v uv >/dev/null 2>&1; then
+  eval "$(uv generate-shell-completion zsh)"
+  eval "$(uvx --generate-shell-completion zsh)"
+fi
 
 
 # lazy
