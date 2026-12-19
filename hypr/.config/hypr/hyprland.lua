@@ -1,16 +1,6 @@
-hl.monitor({
-  output = "eDP-1",
-  mode = "1920x1080@60",
-  position = "1920x0",
-  scale = "1",
-})
-
-hl.monitor({
-  output = "HDMI-A-2",
-  mode = "1920x1080@74",
-  position = "0x0",
-  scale = "1",
-})
+-- Monitors are configured in monitors.lua (loaded via dofile so this file
+-- stays focused on bindings and look-and-feel).
+dofile(os.getenv("HOME") .. "/.config/hypr/monitors.lua")
 
 hl.on("hyprland.start", function()
   hl.exec_cmd("hypridle")
