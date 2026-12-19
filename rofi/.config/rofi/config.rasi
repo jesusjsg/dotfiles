@@ -1,10 +1,18 @@
 configuration {
-    font: "FiraCode Nerd Font";
+    font: "FiraCode Nerd Font 12";
     modi: "drun,run";
-    display-drun: "Apps";
-    display-run: "Run";
+    display-drun: "  Apps";
+    display-run: "  Run";
     hover-select: true;
+
+    /* App search */
+    show-icons: true;
+    icon-theme: "Breeze Dark";
+    matching: fuzzy;
+    case-sensitive: false;
+    drun-match-fields: "name,generic,keywords,categories,exec";
     drun-display-format: "{name}";
+    sort: true;
 }
 
 @theme "~/.config/rofi/themes/catppuccin-default.rasi"
