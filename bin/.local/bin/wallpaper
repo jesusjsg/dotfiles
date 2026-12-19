@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# wallpaper -- change hyprpaper wallpapers from your collection.
+#
+# Usage:
+#   wallpaper              pick a random wallpaper
+#   wallpaper <name|path>  use that wallpaper (a bare name resolves inside the collection)
+#   wallpaper --pick       choose one with rofi
+#
+# Applies live via hyprctl hyprpaper and persists the choice in hyprpaper.conf.
+# Override the collection location with $WALLPAPER_DIR (default:
+# ~/.config/wallpapers).
+
+set -euo pipefail
+
+wallpaper_dir="${WALLPAPER_DIR:-$HOME/.config/wallpapers}"
+hyprpaper_conf="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprpaper.conf"
+
+die() {
+    printf 'wallpaper: %s\n' "$1" >&2
+    exit 1
+}
+
+usage() {
+    cat <<'EOF'
+usage: wallpaper [--pick | <name|path>]
+
+  wallpaper              pick a random wallpaper
+  wallpaper <name|path>  use that wallpaper (a bare name resolves inside the collection)
+  wallpaper --pick       choose one with rofi
+  wallpaper -h, --help   show this help
+EOF
+    exit 0
+}
+
+# Resolve a name or path to an absolute image path.
+resolve() {
+    local query="$1" candidate
+    for candidate in "$query" "$wallpaper_dir/$query" \
+        "$wallpaper_dir/$query".{jpg,jpeg,png}; do
+        if [[ -f "$candidate" ]]; then
+            realpath "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+# List the collection and pick one with rofi.
+pick() {
+    command -v rofi >/dev/null 2>&1 || die "rofi is not installed"
+    local choice
+    choice=$(find "$wallpaper_dir" -maxdepth 1 -type f \
+        \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) -printf '%f\n' |
+        sort |
+        rofi -dmenu -i -p 'Wallpaper' -config "$HOME/.config/rofi/config.rasi")
+    [[ -n "$choice" ]] || exit 0
+    resolve "$choice" || die "not found in collection: $choice"
+}
+
+# Preload, set on every monitor, and unload the rest.
+apply() {
+    local path="$1" mon loaded wp
+    hyprctl hyprpaper preload "$path" >/dev/null
+
+    while read -r mon; do
+        [[ -n "$mon" ]] && hyprctl hyprpaper wallpaper "$mon,$path" >/dev/null
+    done < <(hyprctl monitors -j | jq -r '.[].name')
+
+    while read -r wp; do
+        if [[ -n "$wp" && "$wp" != "$path" ]]; then
+            hyprctl hyprpaper unload "$wp" >/dev/null 2>&1 || true
+        fi
+    done < <(hyprctl hyprpaper list 2>/dev/null || true)
+}
+
+# Rewrite hyprpaper.conf so the choice survives restarts.
+persist() {
+    local path="$1" mon pretty
+    pretty="${path/#$HOME/~}"
+
+    {
+        while read -r mon; do
+            printf 'wallpaper {\n    monitor = %s\n    path = %s\n    fit_mode = cover\n}\n\n' "$mon" "$pretty"
+        done < <(hyprctl monitors -j | jq -r '.[].name')
+        printf 'splash = false\n'
+    } >"$hyprpaper_conf"
+}
+
+main() {
+    [[ -d "$wallpaper_dir" ]] || die "wallpaper directory not found: $wallpaper_dir"
+
+    local path=""
+    case "${1:-}" in
+    -h | --help) usage ;;
+    --pick) path=$(pick) ;;
+    "")
+        path=$(find "$wallpaper_dir" -maxdepth 1 -type f \
+            \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) | shuf -n1)
+        ;;
+    *)
+        path=$(resolve "$1") || die "wallpaper not found: $1"
+        ;;
+    esac
+
+    # --pick cancelled, or empty collection.
+    [[ -n "$path" && -f "$path" ]] || exit 0
+
+    apply "$path"
+    persist "$path"
+
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -t 2000 "Wallpaper" "$(basename "$path")"
+    fi
+}
+
+main "$@"
