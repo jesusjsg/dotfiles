@@ -43,8 +43,6 @@ case ":$PATH:" in
 esac
 # pnpm end
 
-. "$HOME/.local/bin/env"
-
 # bun completions
 [ -s "/home/$USER/.bun/bin/bun" ] && . "/home/$USER/.bun/bin/bun"
 
