@@ -1,74 +1,72 @@
 {
     "layer": "top",
     "position": "top",
-    "margin-bottom": -10,
+    "margin-top": 4,
     "spacing": 0,
-    "modules-left": ["hyprland/workspaces", "custom/uptime", "cpu"],
 
+    "modules-left": ["hyprland/workspaces"],
     "modules-center": ["clock"],
-
-    "modules-right": ["custom/pomodoro", "network", "pulseaudio", "battery"],
+    "modules-right": ["tray", "network", "bluetooth", "pulseaudio", "battery", "custom/power"],
 
     "hyprland/workspaces": {
-        "format": "{name}: {icon}",
+        "format": "{icon}",
         "format-icons": {
-            "active": "",
-            "default": ""
-        }
+            "active": "",
+            "default": ""
+        },
+        "on-click": "activate"
     },
 
     "clock": {
-        "timezone": "America/Caracas",
-        "tooltip": false,
-        "format": "{:%H:%M:%S  -  %A, %d}",
-        "interval": 1
+        "format": "{:%A %H:%M}",
+        "tooltip-format": "{:%d %B W%V %Y}",
+        "interval": 60
+    },
+
+    "tray": {
+        "icon-size": 18,
+        "spacing": 8
     },
 
     "network": {
-        "format-wifi": "󰤢",
-        "format-ethernet": "󰈀 ",
-        "format-disconnected": "󰤠 ",
-        "interval": 5,
-        "tooltip-format": "{essid} ({signalStrength}%)",
+        "format-wifi": "󰤨",
+        "format-ethernet": "󰈀",
+        "format-disconnected": "󰤭",
+        "tooltip-format": "{ifname}: {essid} ({signalStrength}%)",
         "on-click": "nm-connection-editor"
     },
 
-    "cpu": {
-        "interval": 1,
-        "format": "  {icon0}{icon1}{icon2}{icon3} {usage:>2}%",
-        "format-icons": ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"],
-        "on-click": "kitty -e htop"
-    },
-
-    "custom/uptime": {
-        "format": "{}",
-        "format-icon": [""],
-        "tooltip": false,
-        "interval": 1600,
-        "exec": "$HOME/.config/waybar/scripts/uptime.sh"
+    "bluetooth": {
+        "format": "󰂯",
+        "format-connected": "󰂱",
+        "format-disabled": "",
+        "tooltip-format": "{device_aliases}",
+        "on-click": "blueman-manager"
     },
 
     "pulseaudio": {
-        "format": "{icon}  {volume}%",
-        "format-muted": "",
+        "format": "{icon} {volume}%",
+        "format-muted": "󰖁",
         "format-icons": {
-            "default": ["", "", " "]
+            "default": ["󰕿", "󰖀", "󰕾"]
         },
         "on-click": "pavucontrol"
     },
 
     "battery": {
-        "interval": 2,
+        "interval": 60,
         "states": {
-            "good": 95,
             "warning": 30,
             "critical": 15
         },
-        "format": "{icon}  {capacity}%",
-        "format-full": "{icon}  {capacity}%",
-        "format-charging": " {capacity}%",
-        "format-plugged": " {capacity}%",
-        "format-alt": "{icon} {time}",
-        "format-icons": ["", "", "", "", ""]
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-icons": ["", "", "", "", ""]
+    },
+
+    "custom/power": {
+        "format": "⏻",
+        "tooltip": false,
+        "on-click": "pkill -x wlogout || wlogout"
     }
 }
