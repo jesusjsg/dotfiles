@@ -1,15 +1,10 @@
 return {
   "catppuccin/nvim",
+  name = "catppuccin",
   lazy = false,
-  flavour = "mocha",
   priority = 1000,
   config = function()
-    local theme = require("catppuccin")
-
-    theme.setup({
-      opts = {
-        vim.cmd([[colorscheme catppuccin-mocha]]),
-      },
-    })
+    require("catppuccin").setup({ flavour = "mocha" })
+    vim.cmd.colorscheme("catppuccin-mocha")
   end,
 }
