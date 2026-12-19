@@ -4,7 +4,7 @@ dofile(os.getenv("HOME") .. "/.config/hypr/monitors.lua")
 
 hl.on("hyprland.start", function()
   hl.exec_cmd("hypridle")
-  hl.exec_cmd("waybar &")
+  hl.exec_cmd("waybar")
   hl.exec_cmd("hyprpaper")
 end)
 
@@ -39,7 +39,7 @@ end
 
 local vimMode = { h = "left", j = "down", k = "up", l = "right" }
 for key, direction in pairs(vimMode) do
-  hl.bind(mainMod .. " +" .. key, hl.dsp.focus({ direction = direction }))
+  hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ direction = direction }))
 end
 
 for i = 1, 10 do
